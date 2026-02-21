@@ -37,11 +37,15 @@ Copie `.env.example` para `.env.local` e preencha:
    - `supabase/migrations/003_badges_award.sql`
 3. Em **Database > Replication**, habilite replicação em tempo real para a tabela `profiles` (para o mapa atualizar sem F5).
 4. Em Authentication > Providers, habilite **Email** (e confirme e-mail se quiser).
-5. Crie o primeiro usuário admin:
+5. **Seed (dados de demonstração)** — opcional:
+   ```bash
+   npm run seed
+   ```
+   Cria usuários de teste (admin, coordenador, 2 líderes, 4 membros) e links de indicação `LID1` e `LID2`. Senha de todos: **Demo123!**  
+   Ou crie o primeiro admin manualmente:
    - Cadastre-se pela aplicação em `/cadastro` (sem ref).
    - No Supabase SQL Editor:  
-     `UPDATE profiles SET role = 'admin' WHERE email = 'seu@email.com';`  
-   Ou crie o usuário em Authentication > Users e insira manualmente uma linha em `profiles` com os campos obrigatórios (id, role, nome, email, cpf) e `role = 'admin'`.
+     `UPDATE profiles SET role = 'admin' WHERE email = 'seu@email.com';`
 
 ### 4. Rodar
 
