@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --lidera-primary: #0d9488;
+  --lidera-secondary: #0f766e;
+  --lidera-accent: #14b8a6;
+  --lidera-dark: #134e4a;
+}
+
+body {
+  @apply bg-stone-50 text-stone-900 antialiased;
+}
+
+@layer components {
+  .btn-primary {
+    @apply rounded-lg bg-lidera-primary px-4 py-2.5 font-medium text-white shadow-sm transition hover:bg-lidera-secondary focus:outline-none focus:ring-2 focus:ring-lidera-accent focus:ring-offset-2;
+  }
+  .btn-secondary {
+    @apply rounded-lg border border-stone-300 bg-white px-4 py-2.5 font-medium text-stone-700 shadow-sm transition hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-stone-400 focus:ring-offset-2;
+  }
+  .input-field {
+    @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 placeholder-stone-400 focus:border-lidera-primary focus:outline-none focus:ring-1 focus:ring-lidera-primary;
+  }
+  .card {
+    @apply rounded-xl border border-stone-200 bg-white p-6 shadow-sm;
+  }
+}
