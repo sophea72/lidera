@@ -1,12 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/client";
 
 const schema = z.object({
   email: z.string().email("E-mail inválido"),
@@ -16,45 +14,55 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function LoginPage() {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const errorParam = searchParams.get("error");
+  const errorMessage =
+    errorParam === "missing"
+      ? "Preencha e-mail e senha."
+      : errorParam
+        ? decodeURIComponent(errorParam)
+        : null;
+
   const {
     register,
-    handleSubmit,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
 
-  async function onSubmit(data: FormData) {
-    setError(null);
-    const supabase = createClient();
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: data.email,
-      password: data.password,
-    });
-    if (signInError) {
-      setError(signInError.message === "Invalid login credentials" ? "E-mail ou senha incorretos." : signInError.message);
-      return;
-    }
-    router.push("/app");
-    router.refresh();
+  async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const isValid = await trigger();
+    if (!isValid) return;
+    form.submit();
   }
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-stone-50 p-4">
       <div className="card w-full max-w-md">
         <h1 className="mb-6 text-2xl font-bold text-lidera-dark">Entrar</h1>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          {error && (
+        <form
+          action="/api/auth/login"
+          method="post"
+          onSubmit={handleFormSubmit}
+          className="flex flex-col gap-4"
+        >
+          {(errorMessage || errors.email || errors.password) && (
             <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-              {error}
+              {errorMessage ||
+                errors.email?.message ||
+                errors.password?.message}
             </div>
           )}
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">E-mail</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700">
+              E-mail
+            </label>
             <input
               type="email"
+              name="email"
               className="input-field"
               placeholder="seu@email.com"
               {...register("email")}
@@ -64,24 +72,36 @@ export default function LoginPage() {
             )}
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Senha</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700">
+              Senha
+            </label>
             <input
               type="password"
+              name="password"
               className="input-field"
               placeholder="••••••••"
               {...register("password")}
             />
             {errors.password && (
-              <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+              <p className="mt-1 text-sm text-red-600">
+                {errors.password.message}
+              </p>
             )}
           </div>
-          <button type="submit" className="btn-primary mt-2" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className="btn-primary mt-2"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Entrando…" : "Entrar"}
           </button>
         </form>
         <p className="mt-4 text-center text-sm text-stone-600">
           Não tem conta?{" "}
-          <Link href="/cadastro" className="font-medium text-lidera-primary hover:underline">
+          <Link
+            href="/cadastro"
+            className="font-medium text-lidera-primary hover:underline"
+          >
             Cadastrar
           </Link>
         </p>

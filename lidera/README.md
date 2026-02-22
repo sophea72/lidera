@@ -18,6 +18,16 @@ cd lidera
 npm install
 ```
 
+Se o login não abrir a página `/app` ou houver erros estranhos, faça uma instalação limpa (versões travadas: Next 15.3.6, @supabase/ssr 0.8.0):
+
+```bash
+Remove-Item -Recurse -Force node_modules
+Remove-Item -Force package-lock.json
+npm install
+```
+
+Detalhes do fluxo de auth em `docs/AUTH_FLOW.md`.
+
 ### 2. Variáveis de ambiente
 
 Copie `.env.example` para `.env.local` e preencha:
